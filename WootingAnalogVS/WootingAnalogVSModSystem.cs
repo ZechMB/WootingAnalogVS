@@ -17,9 +17,9 @@ namespace WootingAnalogVS
         private AnalogMovement? am;
         private long tickListenerId = 0;
         private bool initialized = false;
-        private static Config? config;        
+        private static Config? config;
 
-        
+
         public override void StartClientSide(ICoreClientAPI api)
         {
             capi = api;

@@ -1,4 +1,5 @@
 ﻿using AnalogMovementVS;
+using System.Linq;
 using Vintagestory.API.Client;
 using Vintagestory.Client;
 using Vintagestory.Client.NoObf;
@@ -26,11 +27,44 @@ namespace WootingAnalogVS
         float left = 0;
         float right = 0;
 
+        int tick = 0;
+        bool isInputtingText = false;
+
 
         internal void ConsumeInputs()
         {
             if (capi.World.Player.Entity.Controls is EntityControlsAMfVS am)
             {
+                tick++;
+                if (tick > 19)
+                {
+                    tick = 0;
+                    //check if user is in a text input gui
+                    isInputtingText = false;
+                    foreach (GuiDialog dialog in capi.OpenedGuis.Cast<GuiDialog>())
+                    {
+                        if (dialog.Focused)
+                        {
+                            foreach (GuiComposer composer in dialog.Composers.Values)
+                            {
+                                GuiElement? currel = composer.CurrentTabIndexElement;
+                                if (currel is not null)
+                                {
+                                    isInputtingText = currel is GuiElementEditableTextBase;
+                                }
+                            }
+                        }
+                    }
+                }
+                if (isInputtingText)
+                {
+                    am.amForwardBackward = 0;
+                    am.amLeftRight = 0;
+                    am.amJump = false;
+                    am.amSprint = false;
+                    return;
+                }
+
                 //get key values
                 if (ForwardKey != 0)
                 {
